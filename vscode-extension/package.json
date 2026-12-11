@@ -1,0 +1,95 @@
+{
+  "name": "joswitcher-vscode",
+  "displayName": "JoSwitcher for VS Code",
+  "description": "Editor-only key and shortcut remaps to VS Code commands or inserted text.",
+  "version": "1.0.0",
+  "publisher": "joswitcher",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yohannesgum2-sys/JoSwitcher.git",
+    "directory": "vscode-extension"
+  },
+  "homepage": "https://github.com/yohannesgum2-sys/JoSwitcher/tree/main/vscode-extension",
+  "bugs": { "url": "https://github.com/yohannesgum2-sys/JoSwitcher/issues" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Keymaps", "Other"],
+  "keywords": ["keyboard", "remap", "keybindings", "editor"],
+  "extensionKind": ["ui"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.js",
+    "test:host": "node scripts/test-host.js",
+    "package": "node scripts/package.js",
+    "vscode:prepublish": "npm run check && npm test"
+  },
+  "dependencies": { "jsonc-parser": "^3.3.1" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.7.0"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "keySwitcher.addRemap", "title": "JoSwitcher: Add Remap", "icon": "$(add)" },
+      { "command": "keySwitcher.removeRemap", "title": "JoSwitcher: Remove Remap", "icon": "$(trash)" },
+      { "command": "keySwitcher.toggleRemap", "title": "JoSwitcher: Enable / Disable Remap", "icon": "$(check)" },
+      { "command": "keySwitcher.applyRemaps", "title": "JoSwitcher: Apply Remaps to Keyboard Shortcuts", "icon": "$(sync)" },
+      { "command": "keySwitcher.togglePause", "title": "JoSwitcher: Pause / Resume All", "icon": "$(debug-pause)" },
+      { "command": "keySwitcher.openSettings", "title": "JoSwitcher: Open Settings", "icon": "$(settings-gear)" },
+      { "command": "keySwitcher.executeRemap", "title": "JoSwitcher: Execute Remap" }
+    ],
+    "views": {
+      "explorer": [{ "id": "keySwitcher.remapsView", "name": "JoSwitcher" }]
+    },
+    "viewsWelcome": [{
+      "view": "keySwitcher.remapsView",
+      "contents": "Remap keys only inside the VS Code editor.\n[Add a remap](command:keySwitcher.addRemap)\n[Apply keyboard shortcuts](command:keySwitcher.applyRemaps)",
+      "when": "keySwitcher.empty"
+    }],
+    "menus": {
+      "commandPalette": [{ "command": "keySwitcher.executeRemap", "when": "false" }],
+      "view/title": [
+        { "command": "keySwitcher.addRemap", "when": "view == keySwitcher.remapsView", "group": "navigation@1" },
+        { "command": "keySwitcher.applyRemaps", "when": "view == keySwitcher.remapsView", "group": "navigation@2" },
+        { "command": "keySwitcher.togglePause", "when": "view == keySwitcher.remapsView", "group": "navigation@3" }
+      ],
+      "view/item/context": [
+        { "command": "keySwitcher.toggleRemap", "when": "view == keySwitcher.remapsView && viewItem == keySwitcher.remap", "group": "inline@1" },
+        { "command": "keySwitcher.removeRemap", "when": "view == keySwitcher.remapsView && viewItem == keySwitcher.remap", "group": "inline@2" }
+      ]
+    },
+    "configuration": {
+      "title": "JoSwitcher",
+      "properties": {
+        "keySwitcher.enabled": {
+          "type": "boolean", "default": true, "scope": "application",
+          "description": "Enable editor remaps. Turning this off restores the original shortcuts."
+        },
+        "keySwitcher.remaps": {
+          "type": "array", "default": [], "scope": "application",
+          "description": "Editor remaps. After manually editing sources or IDs, run JoSwitcher: Apply Remaps to Keyboard Shortcuts.",
+          "items": {
+            "type": "object", "required": ["id", "key", "target"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" },
+              "key": { "type": "string", "description": "VS Code shortcut syntax, such as ctrl+alt+j or f6." },
+              "enabled": { "type": "boolean", "default": true },
+              "target": {
+                "oneOf": [
+                  { "type": "object", "required": ["command"], "additionalProperties": false,
+                    "properties": { "command": { "type": "string" }, "args": {} } },
+                  { "type": "object", "required": ["text"], "additionalProperties": false,
+                    "properties": { "text": { "type": "string", "minLength": 1 } } }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

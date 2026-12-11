@@ -1,0 +1,11 @@
+.vscode/**
+tests/**
+scripts/**
+dist/**
+node_modules/.bin/**
+node_modules/@types/**
+node_modules/@vscode/**
+node_modules/typescript/**
+tsconfig.json
+package-lock.json
+*.vsix
